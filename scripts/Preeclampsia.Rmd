@@ -1,0 +1,91 @@
+---
+title: "Preeclampsia risk among African women"
+author: "Summer Codrington and Elizabeth Adefisan"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = FALSE
+)
+
+library(tidyverse)
+```
+
+## Load the data
+
+```{r load-data}
+data_path <- file.path("..", "data", "preeclampsia_africa_baseline_1000.csv")
+
+if (!file.exists(data_path)) {
+  data_path <- file.path("data", "preeclampsia_africa_baseline_1000.csv")
+}
+
+preeclampsia <- read_csv(data_path, show_col_types = FALSE)
+```
+
+## Dataset overview
+
+The dataset contains `r nrow(preeclampsia)` records and
+`r ncol(preeclampsia)` variables.
+
+```{r data-preview}
+preeclampsia |>
+  select(
+    patient_id,
+    age,
+    bmi,
+    systolic_bp_mmhg,
+    diastolic_bp_mmhg,
+    preeclampsia_status,
+    severity
+  ) |>
+  slice_head(n = 10)
+```
+
+## Preeclampsia status
+
+```{r status-table}
+preeclampsia |>
+  count(preeclampsia_status) |>
+  mutate(percent = 100 * n / sum(n))
+```
+
+```{r status-plot, fig.alt="Bar chart of preeclampsia status"}
+ggplot(preeclampsia, aes(x = preeclampsia_status, fill = preeclampsia_status)) +
+  geom_bar() +
+  labs(
+    x = "Preeclampsia status",
+    y = "Number of records",
+    fill = "Status"
+  ) +
+  theme_minimal()
+```
+
+```{r severity-plot, fig.alt="Bar chart of preeclampsia severity"}
+ggplot(preeclampsia, aes(x = severity, fill = severity)) +
+  geom_bar() +
+  labs(
+    x = "Preeclampsia severity",
+    y = "Number of records",
+    fill = "Severity"
+  ) +
+  theme_minimal()
+```
+
+```{r severity-table}
+preeclampsia |>
+  filter(preeclampsia_status == "Yes") |>
+  count(severity) |>
+  mutate(percent = 100 * n / sum(n))
+```
+
+
+### Histogram distribtuion of each categorical variable in the preeclampsia data set
+
+

@@ -1,0 +1,12 @@
+---
+title: "Preeclampsia figures"
+output:
+  html_document:
+    self_contained: true
+---
+
+## Distribution of preeclampsia cases
+
+![Bar chart titled Preeclampsia status comparing the number of medical records for each status category, with category labels and record counts displayed on the chart.](figures.png)
+
+![Bar chart titled Preeclampsia severity comparing the number of medical records across severity categories, with category labels and record counts displayed on the chart.](severity.png)
