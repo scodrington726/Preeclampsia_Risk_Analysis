@@ -30,20 +30,31 @@ The goal is to develop an organized and reproducible data analysis workflow that
 
 ## Reproducibility
 
-Clone the repository and open the RStudio project file. Restore the required package dependencies using:
+1. Clone the GitHub repository.
+2. Open Preeclampsia_Risk_Analysis.Rproj in RStudio.
+3. Restore the required R package dependencies using
+   `renv::restore()`.
+4. Obtain the dataset and place
+   `preeclampsia_africa_baseline_1000.csv` in the data folder.
+5. Open and knit the following R Markdown files:
 
-`renv::restore()`
+   - `scripts/Preeclampsia.Rmd`
+   - `scripts/BMI_Analysis.Rmd`
+   - `scripts/Family_History_Analysis.Rmd`
 
-Load the required packages by running:
+6. Knit `report/Results.Rmd` to view the written results
+   and supporting visualizations.
 
-`source("scripts/setup.R")`
-
-Additional instructions will be provided as the analysis workflow is developed.
-
+Generated BMI visualizations are saved in the figures
+folder. Patient-level data is excluded from GitHub
+through the .gitignore file.
 ## Data Access
 
 Patient-level data will not be stored in the GitHub repository. Data access and import instructions will be documented once the dataset and its sharing requirements have been confirmed.
  
 ## Project Status
 
-This project is currently in development. The project structure and reproducible R environment have been established. Data import, cleaning, and statistical analysis are pending.
+The BMI and family history analyses have been completed.
+Descriptive statistics, statistical comparisons,
+visualizations, and written results are available
+in the repository.
