@@ -18,3 +18,17 @@ OpenAI
 - Package dependencies were installed and recorded in renv.lock.
 - The project environment was checked using renv::status(), which reported no inconsistencies.
 - The .gitignore file was reviewed to ensure the data directory was excluded from version control.
+
+## December 6, 2026 — Data Analysis and Results
+
+### Purpose of AI Assistance (Summer)
+
+- Guidance on performing a Welch two-sample t-test.
+- Assistance with calculating family history percentages
+  and ratios.
+- Debugging duplicate R Markdown chunk labels.
+
+### Validation
+
+- Executed analysis code in RStudio.
+- Reviewed generated tables
