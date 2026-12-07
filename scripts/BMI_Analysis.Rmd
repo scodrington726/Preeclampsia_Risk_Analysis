@@ -1,0 +1,172 @@
+---
+title: "BMI and Preeclampsia Analysis"
+author: "Summer Codrington and Elizabeth Adefisan"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE
+)
+
+library(tidyverse)
+```
+
+## Research Question
+
+Is maternal BMI associated with preeclampsia status?
+
+## Load the Data
+
+```{r load-data}
+data_path <- file.path(
+  "..", "data", "preeclampsia_africa_baseline_1000.csv"
+)
+
+if (!file.exists(data_path)) {
+  data_path <- file.path(
+    "data", "preeclampsia_africa_baseline_1000.csv"
+  )
+}
+
+preeclampsia <- read_csv(data_path, show_col_types = FALSE)
+```
+
+## Data Validation
+
+```{r data-validation}
+sum(is.na(preeclampsia))
+sum(duplicated(preeclampsia))
+sum(duplicated(preeclampsia$patient_id))
+```
+
+## BMI Descriptive Statistics
+
+```{r bmi-summary}
+preeclampsia |>
+  summarise(
+    mean_bmi = mean(bmi),
+    median_bmi = median(bmi),
+    sd_bmi = sd(bmi),
+    min_bmi = min(bmi),
+    max_bmi = max(bmi)
+  )
+```
+
+## BMI Categories
+
+```{r bmi-categories}
+preeclampsia |>
+  count(bmi_category) |>
+  mutate(percent = 100 * n / sum(n))
+```
+
+## Preeclampsia Status
+
+```{r preeclampsia-status}
+preeclampsia |>
+  count(preeclampsia_status)
+```
+## Statistical Comparison of BMI
+
+A Welch two-sample t-test was used to examine
+whether mean BMI differs between the positive
+and negative preeclampsia groups.
+
+```{r bmi-t-test}
+t.test(
+  bmi ~ preeclampsia_status,
+  data = preeclampsia
+)
+```
+
+## BMI by Preeclampsia Status
+
+```{r bmi-status-plot, fig.width=8, fig.height=5}
+ggplot(
+  preeclampsia,
+  aes(
+    x = preeclampsia_status,
+    y = bmi,
+    fill = preeclampsia_status
+  )
+) +
+  geom_boxplot(alpha = 0.8) +
+  scale_fill_manual(
+    values = c(
+      "Negative" = "steelblue",
+      "Positive" = "coral"
+    )
+  ) +
+  labs(
+    title = "Maternal BMI by Preeclampsia Status",
+    x = "Preeclampsia status",
+    y = "BMI (kg/m²)"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "none")
+ggsave(
+  "../figures/bmi_boxplot.png",
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+```
+
+## Preeclampsia by BMI Category
+
+```{r bmi-category-prevalence}
+bmi_prevalence <- preeclampsia |>
+  group_by(bmi_category) |>
+  summarise(
+    total = n(),
+    positive = sum(preeclampsia_status == "Positive"),
+    percent_positive = 100 * positive / total,
+    .groups = "drop"
+  )
+
+bmi_prevalence
+```
+## Percentage of Preeclampsia Cases by BMI Category
+
+```{r bmi-category-plot, fig.width=8, fig.height=5}
+bmi_prevalence |>
+  mutate(
+    bmi_category = factor(
+      bmi_category,
+      levels = c(
+        "Underweight", "Normal",
+        "Overweight", "Obese"
+      )
+    )
+  ) |>
+  ggplot(aes(x = bmi_category, y = percent_positive)) +
+  geom_col(fill = "steelblue", width = 0.65) +
+  geom_text(
+    aes(label = paste0(round(percent_positive, 1), "%")),
+    vjust = -0.5
+  ) +
+  scale_y_continuous(
+    limits = c(0, 100),
+    labels = function(x) paste0(x, "%")
+  ) +
+  labs(
+    title = "Preeclampsia Status by Maternal BMI Category",
+    subtitle = "Percentage of positive cases within each category",
+    x = "BMI category",
+    y = "Percentage of positive cases",
+    caption = "Source: Preeclampsia Africa baseline dataset (n = 1,000)"
+  ) +
+  theme_minimal()
+ggsave(
+  "../figures/bmi_category_plot.png",
+  width = 8,
+  height = 5,
+  dpi = 300
+)
+```
+
