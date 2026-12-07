@@ -1,0 +1,66 @@
+---
+title: "Results"
+author: "Summer Codrington and Elizabeth Adefisan"
+output: html_document
+---
+
+## Dataset Overview
+
+The dataset consisted of 1,000 observations and 47
+variables. No missing values, duplicate records, or
+duplicate patient identifiers were identified during
+data validation. Of the 1,000 observations 40.4% were positive for preeclampsia and 59.6% were negative.
+
+## Maternal BMI Distribution
+
+The mean maternal BMI was 24.72 kg/m², with a median
+of 24.65 kg/m² and a standard deviation of 4.32 kg/m².
+The histogram displayed a slightly right-skewed
+distribution, with most of the BMI values falling between 20-30 kg/m².
+
+
+The normal BMI category accounted for the largest
+proportion of observations (45.7%), followed by
+overweight (35.2%), obese (11.7%), and underweight
+(7.4%). Overall, 46.9% of observations were classified
+as either overweight or obese.
+
+## Association Between BMI and Preeclampsia
+
+Having preeclampsia had a higher
+mean BMI (25.40 kg/m²) than those negative for
+preeclampsia (24.25 kg/m²). However, considerable overlap was observed between
+the two groups.
+A Welch two-sample t-test revealed a statistically
+significant difference in mean BMI between the two
+groups (p = 0.00005462). The positive group had a
+mean BMI approximately 1.15 kg/m² higher than the
+negative group, with a 95% confidence interval of
+0.59 to 1.71 kg/m².
+
+When examining preeclampsia status across the
+categories, the obese category had the highest
+percentage of positive cases at 65.8%, followed by
+overweight at 38.4%, normal at 36.8%, and underweight
+at 32.4%.
+
+These findings suggest an association between higher
+maternal BMI and positive preeclampsia status within
+the dataset. However, this association does not
+establish a causal relationship.
+
+## Family History of Preeclampsia
+
+Of the 1,000 observations, 129 had a family
+history of preeclampsia, while 871 did not.
+The ratio of observations with a family history to
+those without was approximately 1:6.75.
+
+| Family history | Count | Percentage |
+|----------------|------:|-----------:|
+| Yes            | 129   | 12.9%      |
+| No             | 871   | 87.1%      |
+| Total          | 1,000 | 100%       |
+
+These findings demonstrate that a family history of
+preeclampsia was relatively uncommon within the dataset. 
