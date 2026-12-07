@@ -1,0 +1,45 @@
+---
+title: "Family History of Preeclampsia"
+author: "Summer Codrington and Elizabeth Adefisan"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+```
+
+## Load the Data
+
+```{r load-data}
+data_path <- file.path(
+  "..", "data", "preeclampsia_africa_baseline_1000.csv"
+)
+
+if (!file.exists(data_path)) {
+  data_path <- file.path(
+    "data", "preeclampsia_africa_baseline_1000.csv"
+  )
+}
+
+preeclampsia <- read_csv(data_path, show_col_types = FALSE)
+```
+
+## Family History Distribution
+
+```{r family-history}
+family_history <- preeclampsia |>
+  count(family_history_preeclampsia) |>
+  mutate(percent = 100 * n / sum(n))
+
+family_history
+```
+
+## Family History Ratio
+
+```{r family-history-ratio}
+with_history <- sum(preeclampsia$family_history_preeclampsia == TRUE)
+
+without_history <- sum(preeclampsia$family_history_preeclampsia == FALSE)
+
+without_history / with_history
+```
