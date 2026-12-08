@@ -34,6 +34,36 @@ preeclampsia <- read_csv(data_path, show_col_types = FALSE)
 The dataset contains `r nrow(preeclampsia)` records and
 `r ncol(preeclampsia)` variables.
 
+## Summary statistics for numerical variables
+
+The following table reports the mean, median, interquartile range (IQR), and
+standard deviation (SD) for each double-valued variable. Missing values are
+excluded from the calculations.
+
+```{r numeric-summary}
+numeric_summary <- preeclampsia |>
+  summarise(
+    across(
+      where(is.double),
+      list(
+        mean = ~mean(.x, na.rm = TRUE),
+        median = ~median(.x, na.rm = TRUE),
+        iqr = ~IQR(.x, na.rm = TRUE),
+        sd = ~sd(.x, na.rm = TRUE)
+      ),
+      .names = "{.col}_{.fn}"
+    )
+  ) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = c("variable", ".value"),
+    names_pattern = "^(.*)_(mean|median|iqr|sd)$"
+  ) |>
+  select(variable, mean, median, iqr, sd)
+
+knitr::kable(numeric_summary, digits = 2)
+```
+
 ```{r data-preview}
 preeclampsia |>
   select(
@@ -67,6 +97,186 @@ ggplot(preeclampsia, aes(x = preeclampsia_status, fill = preeclampsia_status)) +
   theme_minimal()
 ```
 
+## Training and testing a preeclampsia prediction model
+
+The data is split into 80% training and 20% testing sets, stratified by
+preeclampsia status so both sets retain similar proportions of positive and
+negative diagnoses. A logistic regression model uses chronic hypertension,
+gestational age in weeks, BMI category, pregestational diabetes, chronic kidney
+disease, and multiple pregnancy as predictors. A probability of 0.5 or greater
+is classified as a positive diagnosis.
+
+```{r train-test-split}
+model_data <- preeclampsia |>
+  transmute(
+    preeclampsia_status = factor(
+      preeclampsia_status,
+      levels = c("Negative", "Positive")
+    ),
+    chronic_hypertension = factor(
+      chronic_hypertension,
+      levels = c(FALSE, TRUE),
+      labels = c("No", "Yes")
+    ),
+    gestational_age_weeks,
+    bmi_category = factor(bmi_category),
+    pregestational_diabetes = factor(
+      pregestational_diabetes,
+      levels = c(FALSE, TRUE),
+      labels = c("No", "Yes")
+    ),
+    chronic_kidney_disease = factor(
+      chronic_kidney_disease,
+      levels = c(FALSE, TRUE),
+      labels = c("No", "Yes")
+    ),
+    multiple_pregnancy = factor(
+      multiple_pregnancy,
+      levels = c(FALSE, TRUE),
+      labels = c("No", "Yes")
+    )
+  )
+
+set.seed(123)
+training_rows <- model_data |>
+  mutate(row_id = row_number()) |>
+  group_by(preeclampsia_status) |>
+  slice_sample(prop = 0.8) |>
+  ungroup() |>
+  pull(row_id)
+
+training_data <- model_data[training_rows, ]
+testing_data <- model_data[-training_rows, ]
+
+split_summary <- bind_rows(
+  Training = training_data |> count(preeclampsia_status),
+  Testing = testing_data |> count(preeclampsia_status),
+  .id = "split"
+) |>
+  group_by(split) |>
+  mutate(percent = 100 * n / sum(n)) |>
+  ungroup()
+
+knitr::kable(split_summary, digits = 1)
+```
+
+```{r fit-model}
+preeclampsia_model <- glm(
+  preeclampsia_status ~
+    chronic_hypertension +
+    gestational_age_weeks +
+    bmi_category +
+    pregestational_diabetes +
+    chronic_kidney_disease +
+    multiple_pregnancy,
+  data = training_data,
+  family = binomial()
+)
+
+test_predictions <- testing_data |>
+  mutate(
+    predicted_probability = predict(
+      preeclampsia_model,
+      newdata = testing_data,
+      type = "response"
+    ),
+    predicted_status = factor(
+      if_else(predicted_probability >= 0.5, "Positive", "Negative"),
+      levels = levels(preeclampsia_status)
+    )
+  )
+
+confusion_matrix <- with(
+  test_predictions,
+  table(Actual = preeclampsia_status, Predicted = predicted_status)
+)
+
+knitr::kable(confusion_matrix, caption = "Test-set confusion matrix")
+
+true_positive <- confusion_matrix["Positive", "Positive"]
+false_negative <- confusion_matrix["Positive", "Negative"]
+true_negative <- confusion_matrix["Negative", "Negative"]
+false_positive <- confusion_matrix["Negative", "Positive"]
+
+test_metrics <- tibble(
+  metric = c("Accuracy", "Sensitivity", "Specificity"),
+  value = c(
+    sum(diag(confusion_matrix)) / sum(confusion_matrix),
+    true_positive / (true_positive + false_negative),
+    true_negative / (true_negative + false_positive)
+  )
+)
+
+knitr::kable(test_metrics, digits = 3, caption = "Test-set performance")
+```
+
+### Decision tree
+
+The decision tree below uses the same predictors and training data as the
+logistic regression. It is limited to four levels to keep the visualization
+readable. Performance is evaluated on the same held-out test set.
+
+```{r fit-decision-tree}
+preeclampsia_tree <- rpart::rpart(
+  preeclampsia_status ~
+    chronic_hypertension +
+    gestational_age_weeks +
+    bmi_category +
+    pregestational_diabetes +
+    chronic_kidney_disease +
+    multiple_pregnancy,
+  data = training_data,
+  method = "class",
+  control = rpart::rpart.control(cp = 0.01, maxdepth = 4)
+)
+```
+
+```{r decision-tree-plot, fig.alt="Decision tree predicting preeclampsia status"}
+rpart.plot::rpart.plot(
+  preeclampsia_tree,
+  type = 4,
+  extra = 104,
+  fallen.leaves = TRUE,
+  main = "Decision tree for preeclampsia status"
+)
+```
+
+```{r decision-tree-test}
+tree_positive_probability <- predict(
+  preeclampsia_tree,
+  newdata = testing_data,
+  type = "prob"
+)[, "Positive"]
+
+tree_test_predictions <- factor(
+  if_else(tree_positive_probability >= 0.5, "Positive", "Negative"),
+  levels = levels(testing_data$preeclampsia_status)
+)
+
+tree_confusion_matrix <- table(
+  Actual = testing_data$preeclampsia_status,
+  Predicted = tree_test_predictions
+)
+
+knitr::kable(tree_confusion_matrix, caption = "Decision-tree test-set confusion matrix")
+
+tree_true_positive <- tree_confusion_matrix["Positive", "Positive"]
+tree_false_negative <- tree_confusion_matrix["Positive", "Negative"]
+tree_true_negative <- tree_confusion_matrix["Negative", "Negative"]
+tree_false_positive <- tree_confusion_matrix["Negative", "Positive"]
+
+tree_test_metrics <- tibble(
+  metric = c("Accuracy", "Sensitivity", "Specificity"),
+  value = c(
+    sum(diag(tree_confusion_matrix)) / sum(tree_confusion_matrix),
+    tree_true_positive / (tree_true_positive + tree_false_negative),
+    tree_true_negative / (tree_true_negative + tree_false_positive)
+  )
+)
+
+knitr::kable(tree_test_metrics, digits = 3, caption = "Decision-tree test-set performance")
+```
+
 ```{r severity-plot, fig.alt="Bar chart of preeclampsia severity"}
 ggplot(preeclampsia, aes(x = severity, fill = severity)) +
   geom_bar() +
@@ -86,6 +296,6 @@ preeclampsia |>
 ```
 
 
-### Histogram distribtuion of each categorical variable in the preeclampsia data set
+
 
 
