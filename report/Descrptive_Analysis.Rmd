@@ -1,0 +1,14 @@
+split    |preeclampsia_status |   n| percent|
+|:--------|:-------------------|---:|-------:|
+|Training |Negative            | 476|    59.6|
+|Training |Positive            | 323|    40.4|
+|Testing  |Negative            | 120|    59.7|
+|Testing  |Positive            |  81|    40.3|
+
+
+
+|metric      | value|
+|:-----------|-----:|
+|Accuracy    | 0.667|
+|Sensitivity | 0.407|
+|Specificity | 0.842|
