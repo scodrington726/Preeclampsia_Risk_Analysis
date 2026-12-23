@@ -2,7 +2,7 @@
 
 ## AI Tool
 
-OpenAI
+OpenAI's ChatGPT (GPT-6.2)
 
 ## November 27, 2026 — Initial Project Setup
 
@@ -32,4 +32,8 @@ OpenAI
 
 - Executed analysis code in RStudio.
 - Reviewed generated tables
+### Example prompts (Summer)
+- How do I create a GitHub repository from scratch and connect it to RStudio?
+- How do I authenticate GitHub using a personal access token?
+- How do I conduct a Welch two-sample t-test in R?
 
