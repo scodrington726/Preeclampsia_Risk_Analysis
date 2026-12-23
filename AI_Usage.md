@@ -37,3 +37,6 @@ OpenAI's ChatGPT (GPT-6.2)
 - How do I authenticate GitHub using a personal access token?
 - How do I conduct a Welch two-sample t-test in R?
 
+### Example prompts (Elizabeth)
+Create a decision tree to determine the likelihood of a positive pre-eclampsia diagnosis for those with hypertension, obesity, chronic kidney disease, and multiple pregnancies
+
