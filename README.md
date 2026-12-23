@@ -9,6 +9,11 @@ The goal is to develop an organized and reproducible data analysis workflow that
 - Summer Codrington
 - Elizabeth Adefisan
 
+## Role Distribution
+- Summer Codrington: Powerpoint creation (other than information related to decision tree), creation of BMI visualizations, conducted Family History analysis and BMI Analysis, results and AI usage write-up.
+- Elizabeth Adefisan: Found original dataset, created severity and preeclampsia status visualization, created decision tree.
+- Both: Poster creation
+
 ## Tools and Packages
 
 - R
