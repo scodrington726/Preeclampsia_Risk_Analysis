@@ -56,7 +56,10 @@ through the .gitignore file.
 ## Data Access
 
 Patient-level data will not be stored in the GitHub repository. Data access and import instructions will be documented once the dataset and its sharing requirements have been confirmed.
- 
+
+## Decision Tree
+
+A decision tree was created to test the model accuracy at predicting a positive preeclampsia diagnosis. 4 criterion were used and then compared. The proportion of those tested positive were noted for each criteria 
 ## Project Status
 
 The BMI and family history analyses have been completed.
